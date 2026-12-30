@@ -4,28 +4,135 @@ os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 import argparse
 from collections import deque
 from datetime import datetime
+import importlib
+import importlib.util
 import json
 import math
 from pathlib import Path
 import queue
 import re
+import shutil
+import subprocess
+import sys
 import threading
 import time
-import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
-import cv2
-import matplotlib.cm as cm
-from matplotlib.backends.backend_agg import FigureCanvasAgg
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-from matplotlib.colors import Normalize
-from matplotlib.figure import Figure
-from matplotlib.patches import Rectangle
-import matplotlib.pyplot as plt
-import numpy as np
-from PIL import Image, ImageTk
-import torch
-import torch.nn as nn
-from torch.utils.data import DataLoader, Dataset
+
+# ==============================================================================
+# TỰ ĐỘNG KIỂM TRA & HỖ TRỢ CÀI THƯ VIỆN (FAILSAFE TRƯỚC KHI IMPORT)
+# ==============================================================================
+_REQUIRED_PKGS = [
+    ("cv2", "opencv-python>=4.8"),
+    ("numpy", "numpy>=1.24"),
+    ("matplotlib", "matplotlib>=3.7"),
+    ("PIL", "Pillow>=10.0"),
+    ("torch", "torch>=2.0"),
+    ("torchvision", "torchvision>=0.15"),
+]
+
+def _kiem_tra_va_cai_thu_vien():
+    """Kiểm tra thư viện cần thiết; nếu thiếu sẽ hỏi xác nhận rồi tự cài bằng đúng sys.executable."""
+    if sys.version_info < (3, 10):
+        print(f"[CẢNH BÁO] Bạn đang dùng Python {sys.version.split()[0]}. Khuyến nghị Python 3.10+ (tốt nhất 3.11–3.12).")
+
+    missing = [(mod, spec) for mod, spec in _REQUIRED_PKGS if importlib.util.find_spec(mod) is None]
+    if not missing:
+        return
+
+    print("\n" + "=" * 68)
+    print("  PHÁT HIỆN THIẾU THƯ VIỆN CẦN THIẾT — Skibidi Team")
+    print("=" * 68)
+    print(f"Python đang chạy: {sys.executable}")
+    print("Các thư viện còn thiếu:")
+    for mod, spec in missing:
+        print(f"  - {spec}  (import '{mod}')")
+
+    miss_specs = [spec for _, spec in missing]
+    torch_pkgs = [s for s in miss_specs if s.startswith(("torch>=", "torchvision>="))]
+    other_pkgs = [s for s in miss_specs if s not in torch_pkgs]
+    has_nvidia = shutil.which("nvidia-smi") is not None
+
+    use_cpu_torch = False
+    if torch_pkgs and not has_nvidia:
+        print("\nKhông phát hiện GPU NVIDIA (nvidia-smi).")
+        print("  [1] Cài PyTorch bản CPU nhẹ (~200 MB, khuyên dùng) — mặc định")
+        print("  [2] Cài PyTorch bản mặc định từ PyPI (nặng hơn)")
+
+    cmds = []
+    if other_pkgs:
+        cmds.append([sys.executable, "-m", "pip", "install", *other_pkgs])
+
+    if not sys.stdin or not sys.stdin.isatty():
+        if torch_pkgs:
+            cmds.append([sys.executable, "-m", "pip", "install", *torch_pkgs])
+        print("\n[Không ở chế độ tương tác] Vui lòng tự chạy lệnh sau trong terminal:")
+        for c in cmds:
+            print("  " + " ".join(f'"{x}"' if " " in x else x for x in c))
+        raise SystemExit(1)
+
+    ans = input("\nBạn có muốn tự động cài các thư viện còn thiếu ngay bây giờ? [y/N]: ").strip().lower()
+    if ans not in ("y", "yes", "co", "có", "c"):
+        print("Đã hủy cài đặt tự động. Bạn có thể tự cài bằng: "
+              f'"{sys.executable}" -m pip install -r requirements.txt')
+        raise SystemExit(1)
+
+    if torch_pkgs:
+        if not has_nvidia:
+            ch = input("Chọn bản PyTorch [1 = CPU nhẹ (mặc định) / 2 = PyPI mặc định]: ").strip()
+            use_cpu_torch = (ch != "2")
+        if use_cpu_torch:
+            cmds.append([
+                sys.executable, "-m", "pip", "install",
+                *torch_pkgs, "--index-url", "https://download.pytorch.org/whl/cpu",
+            ])
+        else:
+            cmds.append([sys.executable, "-m", "pip", "install", *torch_pkgs])
+
+    if importlib.util.find_spec("pip") is None:
+        print("\n[LỖI] Python hiện tại chưa có pip. Hãy thử chạy:")
+        print(f'  "{sys.executable}" -m ensurepip --upgrade')
+        raise SystemExit(1)
+
+    for cmd in cmds:
+        print("\n>>> Đang chạy:", " ".join(f'"{x}"' if " " in x else x for x in cmd))
+        rc = subprocess.call(cmd)
+        if rc != 0:
+            print("\n[LỖI] Cài đặt thất bại (mã lỗi:", rc, "). Gợi ý khắc phục:")
+            print("  1. Kiểm tra kết nối Internet / tắt VPN hoặc proxy công ty.")
+            print("  2. Nếu báo lỗi quyền (Permission denied), thêm cờ --user vào lệnh pip ở trên.")
+            print(f'  3. Hoặc chạy thủ công: "{sys.executable}" -m pip install -r requirements.txt')
+            raise SystemExit(rc)
+
+    importlib.invalidate_caches()
+    print("\n[HOÀN TẤT] Đã cài xong thư viện! Đang khởi động chương trình...\n")
+
+_kiem_tra_va_cai_thu_vien()
+
+try:
+    import tkinter as tk
+    from tkinter import filedialog, messagebox, ttk
+except ImportError as e:
+    print(f"\n[LỖI] Thiếu tkinter ({e}).")
+    print("Trên Windows: mở bộ cài Python từ python.org → Modify → tick chọn 'tcl/tk and IDLE'.")
+    raise SystemExit(1)
+
+try:
+    import cv2
+    import matplotlib.cm as cm
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+    from matplotlib.colors import Normalize
+    from matplotlib.figure import Figure
+    from matplotlib.patches import Rectangle
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from PIL import Image, ImageTk
+    import torch
+    import torch.nn as nn
+    from torch.utils.data import DataLoader, Dataset
+except ImportError as e:
+    print(f"\n[LỖI] Không thể nạp thư viện sau khi kiểm tra ({e}).")
+    print(f'Hãy thử cài lại sạch: "{sys.executable}" -m pip install --upgrade --force-reinstall -r requirements.txt')
+    raise SystemExit(1)
 
 # ==============================================================================
 # CẤU HÌNH CHUNG

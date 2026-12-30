@@ -14,7 +14,8 @@ Bài tập nhóm môn **Nhập môn Trí tuệ Nhân tạo (Introduction to AI)*
 
 ```text
 SkibidiTeam_Badminton_Heatmap/
-├── badminton_heatmap_final.py        # Chương trình chính (GUI Tkinter + CLI)
+├── badminton_heatmap_final.py        # Chương trình chính (GUI Tkinter + CLI + tự cài thư viện)
+├── run_gui.bat                       # Double-click mở nhanh trên Windows
 ├── assets/
 │   └── skibidi_logo.png              # Logo & icon cửa sổ của Skibidi Team
 ├── weights/
@@ -37,11 +38,18 @@ SkibidiTeam_Badminton_Heatmap/
 
 Yêu cầu **Python 3.10+** (đã kiểm thử trên Python 3.12, Windows 10/11).
 
+### Cách 1 (dễ nhất)
+Chỉ cần chạy dòng dưới đây vào Terminal trên máy(hoặc double-click **`run_gui.bat`** trên Windows):
 ```powershell
-pip install -r requirements.txt
+python badminton_heatmap_final.py
 ```
+Nếu máy thiếu thư viện (`opencv-python`, `numpy`, `matplotlib`, `Pillow`, `torch`, `torchvision`), chương trình sẽ **liệt kê rõ gói thiếu**, **hỏi xác nhận `[y/N]`** trên terminal, và tự cài bằng đúng `python -m pip` (tự gợi ý **PyTorch bản CPU nhẹ ~200 MB** nếu máy không có GPU NVIDIA).
 
-*(Nếu máy có GPU NVIDIA hỗ trợ CUDA, cài bản PyTorch CUDA tương ứng tại https://pytorch.org/get-started/locally/ — không có GPU rời chương trình vẫn chạy mượt trên CPU.)*
+### Cách 2 (cài thủ công)
+```powershell
+python -m pip install -r requirements.txt
+```
+*(Nếu gặp lỗi `pip is not recognized`, luôn dùng **`python -m pip`** hoặc **`py -3 -m pip`** thay cho `pip` để cài đúng vào bản Python đang chạy. Nếu máy có GPU NVIDIA hỗ trợ CUDA, cài bản PyTorch CUDA tại https://pytorch.org/get-started/locally/ — không có GPU rời chương trình vẫn chạy mượt trên CPU.)*
 
 ---
 
