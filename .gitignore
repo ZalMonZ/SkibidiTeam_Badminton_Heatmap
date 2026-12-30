@@ -1,0 +1,20 @@
+# Python cache & environments
+__pycache__/
+*.py[cod]
+*.tmp
+.venv/
+venv/
+
+# Local runtime outputs & raw training/video data (keep sample_outputs/)
+outputs/
+du_lieu/
+videos/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/

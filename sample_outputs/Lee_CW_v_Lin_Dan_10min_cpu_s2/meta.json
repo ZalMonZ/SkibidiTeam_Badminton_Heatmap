@@ -1,0 +1,52 @@
+{
+  "video_name": "Lee_CW_v_Lin_Dan_MS-F_Yonex_BWF_World_Champ_2011_set-1.mp4",
+  "video_fps": 30.0,
+  "processed_size": [
+    1080,
+    608
+  ],
+  "start_frame": 600,
+  "end_frame": 18599,
+  "frames_processed": 18000,
+  "timeline_sec": 600.0,
+  "valid_court_frames": 5391,
+  "valid_court_sec": 179.7,
+  "skipped_frames": 12609,
+  "detected_samples": 5389,
+  "heatmap_samples": 5370,
+  "outside_grid_samples": 19,
+  "heatmap_scope": "singles",
+  "grid_shape": [
+    67,
+    52
+  ],
+  "detector": "PyTorch FasterRCNN",
+  "device": "cpu",
+  "stride": 2,
+  "max_players": 1,
+  "ncc_min": 0.46,
+  "confirm_frames": 2,
+  "corners_px": [
+    [
+      282.959716796875,
+      324.4737548828125
+    ],
+    [
+      785.6422119140625,
+      324.94293212890625
+    ],
+    [
+      947.0958251953125,
+      550.1377563476562
+    ],
+    [
+      115.6520767211914,
+      551.5563354492188
+    ]
+  ],
+  "calib_frame": 600,
+  "elapsed_sec": 401.55,
+  "proc_fps": 44.83,
+  "fallback_note": "",
+  "saved_at": "2026-12-30T04:34:55"
+}
