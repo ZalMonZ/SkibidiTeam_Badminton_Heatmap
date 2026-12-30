@@ -4,7 +4,7 @@
 
 <h1 align="center">Badminton Motion + Heatmap — Skibidi Team</h1>
 
-Bài tập nhóm môn **Nhập môn Trí tuệ Nhân tạo (Introduction to AI)** — Theo dõi tọa độ bàn chân vận động viên cầu lông đánh đơn (nửa sân gần camera) từ góc quay truyền hình nghiêng, chiếu **Homography** về tọa độ thực chuẩn **BWF (mét)**, thống kê **10 phút (600 s)** timeline video và vẽ **heatmap vùng hoạt động** trực tiếp.
+Bài tập nhóm môn **Nhập môn Trí tuệ Nhân tạo** — Theo dõi tọa độ bàn chân vận động viên cầu lông đánh đơn (nửa sân gần camera) từ góc quay truyền hình nghiêng, chiếu **Homography** về tọa độ thực chuẩn **BWF (mét)**, thống kê **10 phút (600 s)** timeline video và vẽ **heatmap vùng hoạt động** trực tiếp.
 
 > Không sử dụng thư viện nhận diện tư thế/khung xương có sẵn (như MediaPipe).
 
